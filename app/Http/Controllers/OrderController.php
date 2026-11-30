@@ -61,14 +61,10 @@ class OrderController extends Controller
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(Order $order): JsonResponse
     {
-        $order = Order::with(['user:id,name,email', 'medicines', 'payment'])
-            ->findOrFail((int) $id);
+        $order->load(['user:id,name,email', 'medicines', 'payment']);
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $order,
-        ], 200);
+        return response()->json(['status' => 'success', 'data' => $order], 200);
     }
 }
