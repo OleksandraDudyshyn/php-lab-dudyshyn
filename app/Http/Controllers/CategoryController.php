@@ -17,14 +17,10 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(Category $category): JsonResponse
     {
-        $category = Category::with('medicines:id,category_id,name,price')
-            ->findOrFail((int) $id);
+        $category->load('medicines:id,category_id,name,price');
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $category,
-        ], 200);
+        return response()->json(['status' => 'success', 'data' => $category], 200);
     }
 }
