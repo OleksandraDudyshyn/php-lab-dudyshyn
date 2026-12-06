@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Medicine;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -10,7 +10,7 @@ class StoreMedicineRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return true; // Авторизація делегується MedicinePolicy у контролері
     }
 
     public function rules(): array

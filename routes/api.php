@@ -2,30 +2,40 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\ActiveSubstanceController;
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\MedicineApiController;
-use App\Http\Controllers\Api\OrderApiController;
-use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CatalogApiController;
+use App\Http\Controllers\Api\V1\MedicineApiController;
+use App\Http\Controllers\Api\V1\OrderApiController;
+use App\Http\Controllers\HealthCheckController;
+use App\Http\Controllers\SentryTestController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
-    // Публічні маршрути автентифікації та читання
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::get('/medicines', [MedicineApiController::class, 'index']);
-    Route::get('/medicines/{medicine}', [MedicineApiController::class, 'show'])->whereNumber('medicine');
-    Route::get('/categories', [CategoryController::class, 'index']);
-    Route::get('/active-substances', [ActiveSubstanceController::class, 'index']);
+Route::get('/health', HealthCheckController::class)->name('api.health');
 
-    // Захищені маршрути (вимагають Bearer-токен Sanctum)
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    // Публічна автентифікація
+    Route::post('/register', [AuthController::class, 'register'])->name('register');
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+    // Публічне читання
+    Route::apiResource('medicines', MedicineApiController::class)
+        ->only(['index', 'show'])
+        ->whereNumber('medicine');
+    Route::get('/categories', [CatalogApiController::class, 'categories'])->name('categories.index');
+    Route::get('/active-substances', [CatalogApiController::class, 'activeSubstances'])->name('active-substances.index');
+
+    // Захищені операції (Bearer-токен Sanctum)
     Route::middleware('auth:sanctum')->group(function () {
-        Route::post('/logout', [AuthController::class, 'logout']);
-        Route::post('/medicines', [MedicineApiController::class, 'store']);
-        Route::put('/medicines/{medicine}', [MedicineApiController::class, 'update'])->whereNumber('medicine');
-        Route::delete('/medicines/{medicine}', [MedicineApiController::class, 'destroy'])->whereNumber('medicine');
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-        Route::get('/orders', [OrderApiController::class, 'index']);
-        Route::delete('/orders/{order}', [OrderApiController::class, 'destroy'])->whereNumber('order');
+        Route::apiResource('medicines', MedicineApiController::class)
+            ->except(['index', 'show'])
+            ->whereNumber('medicine');
+
+        Route::apiResource('orders', OrderApiController::class)
+            ->except(['update'])
+            ->whereNumber('order');
+
+        Route::get('/sentry-test', SentryTestController::class)->name('sentry.test');
     });
 });

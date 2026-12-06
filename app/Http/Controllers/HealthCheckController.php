@@ -6,14 +6,14 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 
-class SystemController extends Controller
+class HealthCheckController extends Controller
 {
-    public function health(): JsonResponse
+    public function __invoke(): JsonResponse
     {
         return response()->json([
             'status' => 'OK',
             'service' => 'Electronic Pharmacy Sales System',
-            'timestamp' => now(),
+            'timestamp' => now()->toISOString(),
         ], 200);
     }
 }
