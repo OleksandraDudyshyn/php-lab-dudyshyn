@@ -2,20 +2,26 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\ActiveSubstanceController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\ManufacturerController;
-use App\Http\Controllers\MedicineController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\PharmacyReportController;
-use App\Http\Controllers\PrescriptionController;
-use App\Http\Controllers\SystemController;
-use App\Http\Controllers\WebAuthController;
+use App\Http\Controllers\HealthCheckController;
+use App\Http\Controllers\SentryTestController;
+use App\Http\Controllers\Web\ActiveSubstanceController;
+use App\Http\Controllers\Web\CategoryController;
+use App\Http\Controllers\Web\ManufacturerController;
+use App\Http\Controllers\Web\MedicineController;
+use App\Http\Controllers\Web\OrderController;
+use App\Http\Controllers\Web\PharmacyReportController;
+use App\Http\Controllers\Web\PrescriptionController;
+use App\Http\Controllers\Web\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
-Route::get('/health', [SystemController::class, 'health'])->name('health');
+Route::get('/health', HealthCheckController::class)->name('health');
 Route::get('/system-info', [PharmacyReportController::class, 'systemInfo'])->name('system.info');
+
+// Діагностичний маршрут для перевірки перехоплення помилок Sentry від імені авторизованого користувача
+Route::get('/sentry-test', SentryTestController::class)
+    ->middleware('auth')
+    ->name('sentry.test');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [WebAuthController::class, 'showLoginForm'])->name('login');
@@ -32,12 +38,16 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
 Route::resource('medicines', MedicineController::class)
     ->only(['index', 'show'])
     ->whereNumber('medicine');
+
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-Route::get('/categories/{category}', [CategoryController::class, 'show'])->whereNumber('category')->name('categories.show');
+Route::get('/categories/{category}', [CategoryController::class, 'show'])
+    ->whereNumber('category')
+    ->name('categories.show');
+
 Route::get('/manufacturers', [ManufacturerController::class, 'index'])->name('manufacturers.index');
 Route::get('/active-substances', [ActiveSubstanceController::class, 'index'])->name('active-substances.index');
 
-// Захищені маршрути зміни даних (гостей перенаправить на /login)
+// Захищені маршрути модифікації даних
 Route::middleware('auth')->group(function () {
     Route::resource('medicines', MedicineController::class)
         ->only(['create', 'edit', 'update', 'destroy'])

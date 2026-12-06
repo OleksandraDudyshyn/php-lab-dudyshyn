@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 
 class PharmacyReportController extends Controller
@@ -15,7 +16,7 @@ class PharmacyReportController extends Controller
             'variant' => 16,
             'framework' => 'Laravel '.app()->version(),
             'php_version' => PHP_VERSION,
-            'modules' => ['Catalog (/medicines)', 'Prescription Guard (Middleware)', 'Health Check'],
+            'modules' => ['Catalog (/medicines)', 'Service Layer', 'Sanctum REST API', 'Sentry Monitoring'],
         ], 200);
     }
 }

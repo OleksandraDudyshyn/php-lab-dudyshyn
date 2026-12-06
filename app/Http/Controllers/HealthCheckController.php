@@ -6,9 +6,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 
-class SystemController extends Controller
+class HealthCheckController extends Controller
 {
-    public function health(): JsonResponse
+    public function __invoke(): JsonResponse
     {
         return response()->json([
             'status' => 'OK',

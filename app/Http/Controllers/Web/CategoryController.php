@@ -2,20 +2,27 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Category\StoreCategoryRequest;
+use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Services\CategoryService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
+    public function __construct(
+        private readonly CategoryService $categoryService
+    ) {}
+
     public function index(Request $request): View|JsonResponse
     {
-        $categories = Category::withCount('medicines')->orderByDesc('id')->get();
+        $categories =$this->categoryService->getAllWithCounts();
 
         if ($request->wantsJson()) {
             return response()->json(['status' => 'success', 'data' => $categories], 200);
@@ -29,15 +36,9 @@ class CategoryController extends Controller
         return view('categories.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', 'unique:categories,name'],
-            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug'],
-            'description' => ['nullable', 'string'],
-        ]);
-
-        Category::create($validated);
+        $this->categoryService->create($request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Категорію успішно створено!');
     }
@@ -54,22 +55,16 @@ class CategoryController extends Controller
         return view('categories.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Category$category): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', Rule::unique('categories', 'name')->ignore($category->id)],
-            'slug' => ['required', 'string', 'max:255', Rule::unique('categories', 'slug')->ignore($category->id)],
-            'description' => ['nullable', 'string'],
-        ]);
-
-        $category->update($validated);
+        $this->categoryService->update($category,$request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Категорію успішно оновлено!');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
-        $category->delete();
+        $this->categoryService->delete($category);
 
         return redirect()->route('categories.index')->with('success', 'Категорію успішно видалено!');
     }
