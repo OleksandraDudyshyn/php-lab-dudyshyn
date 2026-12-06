@@ -8,6 +8,7 @@ use App\Models\ActiveSubstance;
 use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Medicine;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -39,6 +40,7 @@ class MedicineDatabaseTest extends TestCase
 
     public function test_can_create_medicine_with_relations_in_database(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create();
         $manufacturer = Manufacturer::factory()->create();
         $substances = ActiveSubstance::factory()->count(2)->create();
@@ -54,12 +56,14 @@ class MedicineDatabaseTest extends TestCase
             'active_substances' => $substances->pluck('id')->toArray(),
         ];
 
-        $response = $this->withHeaders(['X-Doctor-License' => 'DOC-UA-2026-016'])
+        $response = $this->actingAs($user)
+            ->withHeaders(['X-Doctor-License' => 'DOC-UA-2026-016'])
             ->postJson('/medicines', $payload);
 
         $response->assertStatus(201);
 
         $this->assertDatabaseHas('medicines', [
+            'user_id' => $user->id,
             'name' => 'Цефтріаксон',
             'category_id' => $category->id,
             'manufacturer_id' => $manufacturer->id,

@@ -50,12 +50,16 @@
                         </td>
                         <td class="text-nowrap">
                             <a href="{{ route('medicines.show', $medicine) }}" class="btn btn-sm btn-info text-white">Перегляд</a>
-                            <a href="{{ route('medicines.edit', $medicine) }}" class="btn btn-sm btn-warning">Редаг.</a>
-                            <form action="{{ route('medicines.destroy', $medicine) }}" method="POST" class="d-inline" onsubmit="return confirm('Дійсно видалити препарат?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
-                            </form>
+                            @can('update', $medicine)
+                                <a href="{{ route('medicines.edit', $medicine) }}" class="btn btn-sm btn-warning">Редаг.</a>
+                            @endcan
+                            @can('delete', $medicine)
+                                <form action="{{ route('medicines.destroy', $medicine) }}" method="POST" class="d-inline" onsubmit="return confirm('Дійсно видалити препарат?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
+                                </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty

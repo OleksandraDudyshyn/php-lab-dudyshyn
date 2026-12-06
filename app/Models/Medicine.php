@@ -15,6 +15,7 @@ class Medicine extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'category_id',
         'manufacturer_id',
         'name',
@@ -23,6 +24,11 @@ class Medicine extends Model
         'stock_quantity',
         'is_prescription',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     protected $casts = [
         'price' => 'float',

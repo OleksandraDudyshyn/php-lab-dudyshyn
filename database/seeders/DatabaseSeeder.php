@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         foreach ($categories as $category) {
             $batch = Medicine::factory()
                 ->count(6)
+                ->for($users->random())
                 ->for($category)
                 ->for($manufacturers->random())
                 ->hasAttached($substances->random(2), ['concentration' => '500 мг'])
