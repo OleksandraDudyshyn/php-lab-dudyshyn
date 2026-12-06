@@ -16,15 +16,21 @@ class CheckDoctorLicense
             $request->isMethod('post')
             && $request->boolean('is_prescription')
             && ! $request->hasHeader('X-Doctor-License')
+            && ! $request->filled('doctor_license')
         ) {
-            return response()->json([
-                'status' => 'access_denied',
-                'message' => 'Відхилено: для додавання рецептурного препарату потрібен заголовок X-Doctor-License.',
-            ], 403);
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'status' => 'access_denied',
+                    'message' => 'Відхилено: для додавання рецептурного препарату потрібен заголовок X-Doctor-License.',
+                ], 403);
+            }
+
+            return back()
+                ->withInput()
+                ->withErrors(['doctor_license' => 'Для рецептурного препарату вкажіть номер ліцензії лікаря.']);
         }
 
         $response = $next($request);
-
         $response->headers->set('X-Security-Policy', 'Enforced');
 
         return $response;

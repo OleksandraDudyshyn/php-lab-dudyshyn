@@ -4,21 +4,36 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Medicine;
 use App\Models\Prescription;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PrescriptionController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): View|JsonResponse
     {
-        return response()->json([
-            'status' => 'success',
-            'data' => Prescription::with(['user:id,name', 'medicine:id,name,dosage'])->get(),
-        ], 200);
+        $prescriptions = Prescription::with(['user:id,name', 'medicine:id,name,dosage'])->orderByDesc('id')->get();
+
+        if ($request->wantsJson()) {
+            return response()->json(['status' => 'success', 'data' => $prescriptions], 200);
+        }
+
+        return view('prescriptions.index', compact('prescriptions'));
     }
 
-    public function store(Request $request): JsonResponse
+    public function create(): View
+    {
+        $users = User::orderBy('name')->get();
+        $medicines = Medicine::orderBy('name')->get();
+
+        return view('prescriptions.create', compact('users', 'medicines'));
+    }
+
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
@@ -30,11 +45,18 @@ class PrescriptionController extends Controller
         ]);
 
         $prescription = Prescription::create($validated);
-        $prescription->load(['user:id,name', 'medicine:id,name,dosage']);
 
-        return response()->json([
-            'status' => 'created',
-            'data' => $prescription,
-        ], 201);
+        if ($request->wantsJson()) {
+            return response()->json(['status' => 'created', 'data' => $prescription->load(['user:id,name', 'medicine:id,name,dosage'])], 201);
+        }
+
+        return redirect()->route('prescriptions.index')->with('success', 'Електронний рецепт додано!');
+    }
+
+    public function destroy(Prescription $prescription): RedirectResponse
+    {
+        $prescription->delete();
+
+        return redirect()->route('prescriptions.index')->with('success', 'Рецепт видалено!');
     }
 }
