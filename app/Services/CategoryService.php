@@ -9,24 +9,29 @@ use Illuminate\Database\Eloquent\Collection;
 
 class CategoryService
 {
-    public function getAllWithCounts(): Collection
+    public function getAllWithMedicineCount(): Collection
     {
         return Category::withCount('medicines')->orderByDesc('id')->get();
     }
 
-    public function create(array $data): Category
+    public function loadWithMedicines(Category $category): Category
+    {
+        return $category->load('medicines:id,category_id,name,price');
+    }
+
+    public function createCategory(array $data): Category
     {
         return Category::create($data);
     }
 
-    public function update(Category $category, array$data): Category
+    public function updateCategory(Category $category, array $data): Category
     {
         $category->update($data);
 
         return $category;
     }
 
-    public function delete(Category $category): void
+    public function deleteCategory(Category $category): void
     {
         $category->delete();
     }

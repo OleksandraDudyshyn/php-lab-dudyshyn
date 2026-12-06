@@ -10,7 +10,7 @@ class UpdateMedicineRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return true; // Перевірка власника виконується MedicinePolicy::update у контролері
     }
 
     public function rules(): array

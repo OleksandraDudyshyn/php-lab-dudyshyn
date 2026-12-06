@@ -7,9 +7,6 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Medicine\StoreMedicineRequest;
 use App\Http\Requests\Medicine\UpdateMedicineRequest;
-use App\Models\ActiveSubstance;
-use App\Models\Category;
-use App\Models\Manufacturer;
 use App\Models\Medicine;
 use App\Services\MedicineService;
 use Illuminate\Contracts\View\View;
@@ -25,7 +22,7 @@ class MedicineController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $medicines =$this->medicineService->getPaginatedList(10);
+        $medicines = $this->medicineService->getPaginatedList();
 
         if ($request->wantsJson()) {
             return response()->json(['status' => 'success', 'data' => $medicines], 200);
@@ -36,19 +33,16 @@ class MedicineController extends Controller
 
     public function create(): View
     {
-        $categories = Category::orderBy('name')->get();
-        $manufacturers = Manufacturer::orderBy('name')->get();$activeSubstances = ActiveSubstance::orderBy('name')->get();
+        $this->authorize('create', Medicine::class);
 
-        return view('medicines.create', compact('categories', 'manufacturers', 'activeSubstances'));
+        return view('medicines.create', $this->medicineService->getFormOptions());
     }
 
     public function store(StoreMedicineRequest $request): RedirectResponse|JsonResponse
     {
         $this->authorize('create', Medicine::class);
 
-        $medicine =$this->medicineService->createMedicine(
-            $request->validated(),$request->user()
-        );
+        $medicine = $this->medicineService->createMedicine($request->validated(), $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(['status' => 'created', 'data' => $medicine], 201);
@@ -58,9 +52,9 @@ class MedicineController extends Controller
             ->with('success', 'Лікарський засіб успішно створено!');
     }
 
-    public function show(Request $request, Medicine$medicine): View|JsonResponse
+    public function show(Request $request, Medicine $medicine): View|JsonResponse
     {
-        $medicine->load(['category', 'manufacturer', 'activeSubstances']);
+        $medicine = $this->medicineService->loadDetails($medicine);
 
         if ($request->wantsJson()) {
             return response()->json(['status' => 'success', 'data' => $medicine], 200);
@@ -71,37 +65,31 @@ class MedicineController extends Controller
 
     public function edit(Medicine $medicine): View
     {
-        $this->authorize('update',$medicine);
+        $this->authorize('update', $medicine);
 
-        $categories = Category::orderBy('name')->get();$manufacturers = Manufacturer::orderBy('name')->get();
-        $activeSubstances = ActiveSubstance::orderBy('name')->get();$medicine->load('activeSubstances');
+        $medicine->load('activeSubstances');
 
-        return view('medicines.edit', compact('medicine', 'categories', 'manufacturers', 'activeSubstances'));
+        return view('medicines.edit', [
+            'medicine' => $medicine,
+            ...$this->medicineService->getFormOptions(),
+        ]);
     }
 
-    public function update(UpdateMedicineRequest $request, Medicine$medicine): RedirectResponse|JsonResponse
+    public function update(UpdateMedicineRequest $request, Medicine $medicine): RedirectResponse
     {
-        $this->authorize('update',$medicine);
+        $this->authorize('update', $medicine);
 
-        $updated =$this->medicineService->updateMedicine($medicine,$request->validated());
-
-        if ($request->wantsJson()) {
-            return response()->json(['status' => 'updated', 'data' => $updated], 200);
-        }
+        $this->medicineService->updateMedicine($medicine, $request->validated());
 
         return redirect()->route('medicines.index')
             ->with('success', 'Лікарський засіб успішно оновлено!');
     }
 
-    public function destroy(Request $request, Medicine$medicine): RedirectResponse|JsonResponse
+    public function destroy(Medicine $medicine): RedirectResponse
     {
-        $this->authorize('delete',$medicine);
+        $this->authorize('delete', $medicine);
 
         $this->medicineService->deleteMedicine($medicine);
-
-        if ($request->wantsJson()) {
-            return response()->json(['status' => 'deleted'], 200);
-        }
 
         return redirect()->route('medicines.index')
             ->with('success', 'Лікарський засіб успішно видалено!');

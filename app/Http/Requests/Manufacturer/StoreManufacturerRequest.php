@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Order;
+namespace App\Http\Requests\Manufacturer;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreOrderRequest extends FormRequest
+class StoreManufacturerRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -15,19 +15,10 @@ class StoreOrderRequest extends FormRequest
 
     public function rules(): array
     {
-        if ($this->wantsJson()) {
-            return [
-                'user_id' => ['required', 'integer', 'exists:users,id'],
-                'items' => ['required', 'array', 'min:1'],
-                'items.*.medicine_id' => ['required', 'integer', 'exists:medicines,id'],
-                'items.*.quantity' => ['required', 'integer', 'min:1'],
-            ];
-        }
-
         return [
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'medicine_ids' => ['required', 'array', 'min:1'],
-            'medicine_ids.*' => ['integer', 'exists:medicines,id'],
+            'name' => ['required', 'string', 'min:2', 'max:255', 'unique:manufacturers,name'],
+            'country' => ['required', 'string', 'max:150'],
+            'license_code' => ['required', 'string', 'max:100', 'unique:manufacturers,license_code'],
         ];
     }
 }

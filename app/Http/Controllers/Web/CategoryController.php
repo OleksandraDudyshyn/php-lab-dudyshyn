@@ -22,7 +22,7 @@ class CategoryController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $categories =$this->categoryService->getAllWithCounts();
+        $categories = $this->categoryService->getAllWithMedicineCount();
 
         if ($request->wantsJson()) {
             return response()->json(['status' => 'success', 'data' => $categories], 200);
@@ -38,14 +38,14 @@ class CategoryController extends Controller
 
     public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $this->categoryService->create($request->validated());
+        $this->categoryService->createCategory($request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Категорію успішно створено!');
     }
 
     public function show(Category $category): JsonResponse
     {
-        $category->load('medicines:id,category_id,name,price');
+        $category = $this->categoryService->loadWithMedicines($category);
 
         return response()->json(['status' => 'success', 'data' => $category], 200);
     }
@@ -55,16 +55,16 @@ class CategoryController extends Controller
         return view('categories.edit', compact('category'));
     }
 
-    public function update(UpdateCategoryRequest $request, Category$category): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
-        $this->categoryService->update($category,$request->validated());
+        $this->categoryService->updateCategory($category, $request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Категорію успішно оновлено!');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
-        $this->categoryService->delete($category);
+        $this->categoryService->deleteCategory($category);
 
         return redirect()->route('categories.index')->with('success', 'Категорію успішно видалено!');
     }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Medicine;
 use App\Models\Prescription;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 class PrescriptionService
@@ -16,12 +18,25 @@ class PrescriptionService
             ->get();
     }
 
-    public function create(array $data): Prescription
+    /**
+     * @return array{users: mixed, medicines: mixed}
+     */
+    public function getFormOptions(): array
     {
-        return Prescription::create($data)->load(['user:id,name', 'medicine:id,name,dosage']);
+        return [
+            'users' => User::orderBy('name')->get(),
+            'medicines' => Medicine::orderBy('name')->get(),
+        ];
     }
 
-    public function delete(Prescription $prescription): void
+    public function createPrescription(array $data): Prescription
+    {
+        $prescription = Prescription::create($data);
+
+        return $prescription->load(['user:id,name', 'medicine:id,name,dosage']);
+    }
+
+    public function deletePrescription(Prescription $prescription): void
     {
         $prescription->delete();
     }

@@ -30,7 +30,9 @@ class MedicineApiController extends Controller
     )]
     public function index(): AnonymousResourceCollection
     {
-        return MedicineResource::collection($this->medicineService->getPaginatedList());
+        $medicines = $this->medicineService->getPaginatedList();
+
+        return MedicineResource::collection($medicines);
     }
 
     #[OA\Post(
@@ -56,8 +58,8 @@ class MedicineApiController extends Controller
         ),
         responses: [
             new OA\Response(response: 201, description: 'Препарат успішно створено'),
-            new OA\Response(response: 401, description: 'Неавторизований доступ'),
-            new OA\Response(response: 422, description: 'Помилка валідації'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ (відсутній Bearer-токен)'),
+            new OA\Response(response: 422, description: 'Помилка валідації вхідних даних'),
         ]
     )]
     public function store(StoreMedicineRequest $request): JsonResponse
@@ -88,7 +90,7 @@ class MedicineApiController extends Controller
     )]
     public function show(Medicine $medicine): MedicineResource
     {
-        return new MedicineResource($medicine->load(['category', 'manufacturer', 'activeSubstances', 'user']));
+        return new MedicineResource($this->medicineService->loadDetails($medicine));
     }
 
     #[OA\Put(
@@ -118,7 +120,7 @@ class MedicineApiController extends Controller
         responses: [
             new OA\Response(response: 200, description: 'Препарат успішно оновлено'),
             new OA\Response(response: 401, description: 'Неавторизований доступ'),
-            new OA\Response(response: 403, description: 'Доступ заборонено'),
+            new OA\Response(response: 403, description: 'Доступ заборонено (не власник запису)'),
             new OA\Response(response: 404, description: 'Препарат не знайдено'),
         ]
     )]
@@ -126,9 +128,9 @@ class MedicineApiController extends Controller
     {
         $this->authorize('update', $medicine);
 
-        $updated = $this->medicineService->updateMedicine($medicine, $request->validated());
+        $updatedMedicine = $this->medicineService->updateMedicine($medicine, $request->validated());
 
-        return new MedicineResource($updated);
+        return new MedicineResource($updatedMedicine);
     }
 
     #[OA\Delete(
@@ -140,9 +142,9 @@ class MedicineApiController extends Controller
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 204, description: 'Препарат успішно видалено'),
+            new OA\Response(response: 200, description: 'Препарат успішно видалено'),
             new OA\Response(response: 401, description: 'Неавторизований доступ'),
-            new OA\Response(response: 403, description: 'Доступ заборонено'),
+            new OA\Response(response: 403, description: 'Доступ заборонено (не власник запису)'),
             new OA\Response(response: 404, description: 'Препарат не знайдено'),
         ]
     )]
@@ -152,6 +154,6 @@ class MedicineApiController extends Controller
 
         $this->medicineService->deleteMedicine($medicine);
 
-        return response()->json(null, 204);
+        return response()->json(['message' => 'Лікарський засіб успішно видалено.'], 200);
     }
 }

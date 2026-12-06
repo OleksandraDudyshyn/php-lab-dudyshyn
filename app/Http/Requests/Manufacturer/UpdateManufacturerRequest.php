@@ -18,7 +18,7 @@ class UpdateManufacturerRequest extends FormRequest
     public function rules(): array
     {
         /** @var Manufacturer $manufacturer */
-        $manufacturer =$this->route('manufacturer');
+        $manufacturer = $this->route('manufacturer');
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:255', Rule::unique('manufacturers', 'name')->ignore($manufacturer->id)],

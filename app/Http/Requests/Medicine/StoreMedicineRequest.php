@@ -10,7 +10,7 @@ class StoreMedicineRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return true; // Авторизація делегується MedicinePolicy у контролері
     }
 
     public function rules(): array

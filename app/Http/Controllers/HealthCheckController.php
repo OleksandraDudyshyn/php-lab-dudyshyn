@@ -13,7 +13,7 @@ class HealthCheckController extends Controller
         return response()->json([
             'status' => 'OK',
             'service' => 'Electronic Pharmacy Sales System',
-            'timestamp' => now(),
+            'timestamp' => now()->toISOString(),
         ], 200);
     }
 }

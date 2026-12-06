@@ -18,11 +18,7 @@ Route::view('/', 'home')->name('home');
 Route::get('/health', HealthCheckController::class)->name('health');
 Route::get('/system-info', [PharmacyReportController::class, 'systemInfo'])->name('system.info');
 
-// Діагностичний маршрут для перевірки перехоплення помилок Sentry від імені авторизованого користувача
-Route::get('/sentry-test', SentryTestController::class)
-    ->middleware('auth')
-    ->name('sentry.test');
-
+// Сесійна автентифікація
 Route::middleware('guest')->group(function () {
     Route::get('/login', [WebAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [WebAuthController::class, 'login']);
@@ -34,28 +30,30 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Публічні маршрути перегляду
+// Публічні маршрути перегляду (Route Model Binding)
 Route::resource('medicines', MedicineController::class)
     ->only(['index', 'show'])
     ->whereNumber('medicine');
 
-Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-Route::get('/categories/{category}', [CategoryController::class, 'show'])
-    ->whereNumber('category')
-    ->name('categories.show');
+Route::resource('categories', CategoryController::class)
+    ->only(['index', 'show'])
+    ->whereNumber('category');
 
-Route::get('/manufacturers', [ManufacturerController::class, 'index'])->name('manufacturers.index');
-Route::get('/active-substances', [ActiveSubstanceController::class, 'index'])->name('active-substances.index');
+Route::resource('manufacturers', ManufacturerController::class)
+    ->only(['index']);
 
-// Захищені маршрути модифікації даних
+Route::get('/active-substances', [ActiveSubstanceController::class, 'index'])
+    ->name('active-substances.index');
+
+// Захищені маршрути зміни даних (гостей перенаправить на /login)
 Route::middleware('auth')->group(function () {
     Route::resource('medicines', MedicineController::class)
         ->only(['create', 'edit', 'update', 'destroy'])
         ->whereNumber('medicine');
 
-    Route::post('/medicines', [MedicineController::class, 'store'])
-        ->middleware('medicine.license')
-        ->name('medicines.store');
+    Route::resource('medicines', MedicineController::class)
+        ->only(['store'])
+        ->middleware('medicine.license');
 
     Route::resource('categories', CategoryController::class)
         ->except(['index', 'show'])
@@ -72,4 +70,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('prescriptions', PrescriptionController::class)
         ->only(['index', 'create', 'store', 'destroy'])
         ->whereNumber('prescription');
+
+    // Діагностика Sentry (ЛР №9) — виняток генерується лише в локальному середовищі
+    Route::get('/sentry-test', SentryTestController::class)->name('sentry.test');
 });

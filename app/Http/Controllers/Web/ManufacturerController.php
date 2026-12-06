@@ -20,7 +20,7 @@ class ManufacturerController extends Controller
 
     public function index(): View
     {
-        $manufacturers =$this->manufacturerService->getAll();
+        $manufacturers = $this->manufacturerService->getAll();
 
         return view('manufacturers.index', compact('manufacturers'));
     }
@@ -32,7 +32,7 @@ class ManufacturerController extends Controller
 
     public function store(StoreManufacturerRequest $request): RedirectResponse
     {
-        $this->manufacturerService->create($request->validated());
+        $this->manufacturerService->createManufacturer($request->validated());
 
         return redirect()->route('manufacturers.index')->with('success', 'Виробника успішно додано!');
     }
@@ -42,16 +42,16 @@ class ManufacturerController extends Controller
         return view('manufacturers.edit', compact('manufacturer'));
     }
 
-    public function update(UpdateManufacturerRequest $request, Manufacturer$manufacturer): RedirectResponse
+    public function update(UpdateManufacturerRequest $request, Manufacturer $manufacturer): RedirectResponse
     {
-        $this->manufacturerService->update($manufacturer,$request->validated());
+        $this->manufacturerService->updateManufacturer($manufacturer, $request->validated());
 
         return redirect()->route('manufacturers.index')->with('success', 'Дані виробника оновлено!');
     }
 
     public function destroy(Manufacturer $manufacturer): RedirectResponse
     {
-        $this->manufacturerService->delete($manufacturer);
+        $this->manufacturerService->deleteManufacturer($manufacturer);
 
         return redirect()->route('manufacturers.index')->with('success', 'Виробника видалено!');
     }

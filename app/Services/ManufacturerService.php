@@ -14,19 +14,19 @@ class ManufacturerService
         return Manufacturer::orderByDesc('id')->get();
     }
 
-    public function create(array $data): Manufacturer
+    public function createManufacturer(array $data): Manufacturer
     {
         return Manufacturer::create($data);
     }
 
-    public function update(Manufacturer $manufacturer, array$data): Manufacturer
+    public function updateManufacturer(Manufacturer $manufacturer, array $data): Manufacturer
     {
         $manufacturer->update($data);
 
         return $manufacturer;
     }
 
-    public function delete(Manufacturer $manufacturer): void
+    public function deleteManufacturer(Manufacturer $manufacturer): void
     {
         $manufacturer->delete();
     }
