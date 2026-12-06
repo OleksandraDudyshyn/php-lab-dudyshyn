@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Manufacturer;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,10 +31,11 @@ class MedicineAccessTest extends TestCase
 
     public function test_prescription_medicine_without_license_header_is_blocked_by_middleware(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create();
         $manufacturer = Manufacturer::factory()->create();
 
-        $response = $this->postJson('/medicines', [
+        $response = $this->actingAs($user)->postJson('/medicines', [
             'category_id' => $category->id,
             'manufacturer_id' => $manufacturer->id,
             'name' => 'Цефтріаксон',
@@ -48,19 +50,22 @@ class MedicineAccessTest extends TestCase
 
     public function test_prescription_medicine_with_valid_license_header_passes_middleware(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create();
         $manufacturer = Manufacturer::factory()->create();
 
-        $response = $this->withHeaders([
-            'X-Doctor-License' => 'DOC-UA-2026-016',
-        ])->postJson('/medicines', [
-            'category_id' => $category->id,
-            'manufacturer_id' => $manufacturer->id,
-            'name' => 'Цефтріаксон',
-            'dosage' => '1000 мг',
-            'price' => 185.50,
-            'is_prescription' => true,
-        ]);
+        $response = $this->actingAs($user)
+            ->withHeaders([
+                'X-Doctor-License' => 'DOC-UA-2026-016',
+            ])
+            ->postJson('/medicines', [
+                'category_id' => $category->id,
+                'manufacturer_id' => $manufacturer->id,
+                'name' => 'Цефтріаксон',
+                'dosage' => '1000 мг',
+                'price' => 185.50,
+                'is_prescription' => true,
+            ]);
 
         $response->assertStatus(201)
             ->assertHeader('X-Security-Policy', 'Enforced');

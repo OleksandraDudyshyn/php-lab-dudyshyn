@@ -1,0 +1,465 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Електронної системи продажу ліків в аптеці",
+        "description": "Документація REST API для лабораторної роботи №8 (Варіант 16)",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000/api/v1",
+            "description": "Локальний сервер розробки"
+        }
+    ],
+    "paths": {
+        "/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Реєстрація нового користувача та отримання Bearer-токена",
+                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Олександра Дудишин"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "pharmacist@pharmacy.ua"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Користувача зареєстровано, повернуто user та token"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                }
+            }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Автентифікація користувача та отримання Bearer-токена",
+                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "pharmacist@pharmacy.ua"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішний вхід (повертає user та token)"
+                    },
+                    "422": {
+                        "description": "Невірні облікові дані"
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Вихід із системи (відкликання поточного Bearer-токена)",
+                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "responses": {
+                    "200": {
+                        "description": "Вихід виконано успішно"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/medicines": {
+            "get": {
+                "tags": [
+                    "Medicines"
+                ],
+                "summary": "Отримати список лікарських засобів із пагінацією",
+                "operationId": "31efbb6f1da6f25ab6de7ab2f38d8ec2",
+                "responses": {
+                    "200": {
+                        "description": "Успішне отримання каталогу"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Medicines"
+                ],
+                "summary": "Створити новий лікарський засіб",
+                "operationId": "ab2c5abf3f76865152bf6dcea20f1ad6",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "manufacturer_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Нурофєн Експрес"
+                                    },
+                                    "dosage": {
+                                        "type": "string",
+                                        "example": "400 мг"
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 175.5
+                                    },
+                                    "stock_quantity": {
+                                        "type": "integer",
+                                        "example": 35
+                                    },
+                                    "is_prescription": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "active_substances": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "category_id",
+                                    "manufacturer_id",
+                                    "name",
+                                    "dosage",
+                                    "price",
+                                    "is_prescription"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Препарат успішно створено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ (відсутній Bearer-токен)"
+                    },
+                    "422": {
+                        "description": "Помилка валідації вхідних даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/medicines/{id}": {
+            "get": {
+                "tags": [
+                    "Medicines"
+                ],
+                "summary": "Отримати детальну інформацію про препарат за ID",
+                "operationId": "a063478059113ad873b36039c8911e99",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішне отримання препарату"
+                    },
+                    "404": {
+                        "description": "Препарат не знайдено"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Medicines"
+                ],
+                "summary": "Оновити препарат (лише для власника запису)",
+                "operationId": "26867969ce35168ba1e4cf9d9fab6a0f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "manufacturer_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Нурофєн Форте"
+                                    },
+                                    "dosage": {
+                                        "type": "string",
+                                        "example": "400 мг"
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 190
+                                    },
+                                    "stock_quantity": {
+                                        "type": "integer",
+                                        "example": 20
+                                    },
+                                    "is_prescription": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "active_substances": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "category_id",
+                                    "manufacturer_id",
+                                    "name",
+                                    "dosage",
+                                    "price",
+                                    "is_prescription"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Препарат успішно оновлено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Доступ заборонено (не власник запису)"
+                    },
+                    "404": {
+                        "description": "Препарат не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Medicines"
+                ],
+                "summary": "Видалити препарат (лише для власника запису)",
+                "operationId": "6051eb70963504edb245ac91be2b9497",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Препарат успішно видалено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Доступ заборонено (не власник запису)"
+                    },
+                    "404": {
+                        "description": "Препарат не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Отримати замовлення поточного авторизованого користувача",
+                "operationId": "271f33a18049840b4cb7b5e014e10726",
+                "responses": {
+                    "200": {
+                        "description": "Список замовлень користувача"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/orders/{id}": {
+            "delete": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Видалити власне замовлення",
+                "operationId": "a41d37efc6a50ffb15d184949243be86",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Замовлення видалено"
+                    },
+                    "403": {
+                        "description": "Чуже замовлення"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Medicines",
+            "description": "Medicines"
+        },
+        {
+            "name": "Orders",
+            "description": "Orders"
+        }
+    ]
+}

@@ -14,18 +14,23 @@ class MedicinePolicy
         return true;
     }
 
+    public function view(?User $user, Medicine $medicine): bool
+    {
+        return true;
+    }
+
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'pharmacist'], true);
+        return true;
     }
 
     public function update(User $user, Medicine $medicine): bool
     {
-        return in_array($user->role, ['admin', 'pharmacist'], true);
+        return $user->id === $medicine->user_id;
     }
 
     public function delete(User $user, Medicine $medicine): bool
     {
-        return $user->role === 'admin';
+        return $user->id === $medicine->user_id;
     }
 }

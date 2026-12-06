@@ -8,6 +8,7 @@ use App\Models\ActiveSubstance;
 use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Medicine;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,13 +18,19 @@ class MedicineViewTest extends TestCase
 
     public function test_index_page_displays_medicines(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create(['name' => 'Антибіотики']);
         $manufacturer = Manufacturer::factory()->create(['name' => 'Дарниця']);
-        Medicine::factory()->for($category)->for($manufacturer)->create([
-            'name' => 'Унікальний Тестовий Препарат',
-        ]);
 
-        $response = $this->get('/medicines');
+        Medicine::factory()
+            ->for($user)
+            ->for($category)
+            ->for($manufacturer)
+            ->create([
+                'name' => 'Унікальний Тестовий Препарат',
+            ]);
+
+        $response = $this->actingAs($user)->get('/medicines');
 
         $response->assertStatus(200)
             ->assertSee('Унікальний Тестовий Препарат')
@@ -33,7 +40,9 @@ class MedicineViewTest extends TestCase
 
     public function test_create_form_validates_input(): void
     {
-        $response = $this->post('/medicines', [
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/medicines', [
             'name' => '',
             'price' => 'invalid',
             'is_prescription' => false,
@@ -44,11 +53,12 @@ class MedicineViewTest extends TestCase
 
     public function test_create_update_and_delete_medicine_via_forms(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create();
         $manufacturer = Manufacturer::factory()->create();
         $substances = ActiveSubstance::factory()->count(2)->create();
 
-        $createResponse = $this->post('/medicines', [
+        $createResponse = $this->actingAs($user)->post('/medicines', [
             'category_id' => $category->id,
             'manufacturer_id' => $manufacturer->id,
             'name' => 'Ібупрофен Форте',
@@ -64,7 +74,7 @@ class MedicineViewTest extends TestCase
 
         $medicine = Medicine::where('name', 'Ібупрофен Форте')->firstOrFail();
 
-        $updateResponse = $this->put("/medicines/{$medicine->id}", [
+        $updateResponse = $this->actingAs($user)->put("/medicines/{$medicine->id}", [
             'category_id' => $category->id,
             'manufacturer_id' => $manufacturer->id,
             'name' => 'Ібупрофен Експрес',
@@ -79,7 +89,7 @@ class MedicineViewTest extends TestCase
             ->assertSessionHas('success');
         $this->assertDatabaseHas('medicines', ['id' => $medicine->id, 'name' => 'Ібупрофен Експрес']);
 
-        $deleteResponse = $this->delete("/medicines/{$medicine->id}");
+        $deleteResponse = $this->actingAs($user)->delete("/medicines/{$medicine->id}");
         $deleteResponse->assertRedirect(route('medicines.index'));
         $this->assertDatabaseMissing('medicines', ['id' => $medicine->id]);
     }

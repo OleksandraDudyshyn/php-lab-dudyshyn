@@ -15,12 +15,25 @@ class MedicineResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'dosage' => $this->dosage,
-            'price' => $this->price,
-            'stock_quantity' => $this->stock_quantity,
-            'is_prescription' => $this->is_prescription,
-            'category' => $this->whenLoaded('category'),
-            'manufacturer' => $this->whenLoaded('manufacturer'),
-            'active_substances' => $this->whenLoaded('activeSubstances'),
+            'price' => (float) $this->price,
+            'stock_quantity' => (int) $this->stock_quantity,
+            'is_prescription' => (bool) $this->is_prescription,
+            'owner_id' => $this->user_id,
+            'category' => $this->whenLoaded('category', fn () => [
+                'id' => $this->category->id,
+                'name' => $this->category->name,
+            ]),
+            'manufacturer' => $this->whenLoaded('manufacturer', fn () => [
+                'id' => $this->manufacturer->id,
+                'name' => $this->manufacturer->name,
+                'country' => $this->manufacturer->country,
+            ]),
+            'active_substances' => $this->whenLoaded('activeSubstances', fn () => $this->activeSubstances->map(fn ($sub) => [
+                'id' => $sub->id,
+                'name' => $sub->name,
+                'atc_code' => $sub->atc_code,
+            ])),
+            'created_at' => $this->created_at?->toISOString(),
         ];
     }
 }

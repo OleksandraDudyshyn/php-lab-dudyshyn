@@ -44,6 +44,7 @@ class MedicineController extends Controller
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        $this->authorize('create', Medicine::class);
         $validated = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'manufacturer_id' => ['required', 'integer', 'exists:manufacturers,id'],
@@ -64,6 +65,7 @@ class MedicineController extends Controller
             'price' => (float) $validated['price'],
             'stock_quantity' => (int) ($validated['stock_quantity'] ?? 0),
             'is_prescription' => (bool) $validated['is_prescription'],
+            'user_id' => auth()->id(),
         ]);
 
         if (! empty($validated['active_substances'])) {
@@ -93,6 +95,7 @@ class MedicineController extends Controller
 
     public function edit(Medicine $medicine): View
     {
+        $this->authorize('update', $medicine);
         $categories = Category::orderBy('name')->get();
         $manufacturers = Manufacturer::orderBy('name')->get();
         $activeSubstances = ActiveSubstance::orderBy('name')->get();
@@ -103,6 +106,7 @@ class MedicineController extends Controller
 
     public function update(Request $request, Medicine $medicine): RedirectResponse|JsonResponse
     {
+        $this->authorize('update', $medicine);
         $validated = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'manufacturer_id' => ['required', 'integer', 'exists:manufacturers,id'],
@@ -137,6 +141,7 @@ class MedicineController extends Controller
 
     public function destroy(Request $request, Medicine $medicine): RedirectResponse|JsonResponse
     {
+        $this->authorize('delete', $medicine);
         $medicine->delete();
 
         if ($request->wantsJson()) {
